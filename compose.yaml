@@ -1,13 +1,14 @@
 services:
   OL-arts:
     image: postgres:18
+    restart: always
     container_name: olarts-db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ПАРОЛЬ
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: Testdb
     ports:
-      - "5433:5432"
+      - "127.0.0.1:55432:5432"
     volumes:
       - ./init-db:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql

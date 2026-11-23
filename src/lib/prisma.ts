@@ -1,11 +1,10 @@
 import { PrismaClient } from '../generated/prisma/client';
-import { PrismaNeon } from '@prisma/adapter-neon';
-import { Pool } from '@neondatabase/serverless';
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
+const connectionUrl = process.env.DATABASE_URL;
+if (!connectionUrl) {
   throw new Error('DATABASE_URL не задана');
 }
-const adapter = new PrismaNeon({connectionString});
+const adapter = new PrismaPg({ connectionString: connectionUrl })
 
 export const prisma = new PrismaClient({ adapter });

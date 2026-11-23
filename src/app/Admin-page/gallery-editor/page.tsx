@@ -34,6 +34,7 @@ export default function AdminPage() {
   const [form, setForm] = useState<GalleryFormValues>(EMPTY_FORM)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [editArtworkOpen, seteditArtworkOpen] = useState(false)
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -50,11 +51,12 @@ export default function AdminPage() {
           body: JSON.stringify(form)
         })
         const result = await response.json()
+        const item = result.item
+
         if (!response.ok || !result.item) {
           throw new Error(result.message ?? 'Не удалось сохранить работу')
         }
 
-        const item = result.item
         setItems((currentItems) => [
           ...currentItems,
           {
@@ -100,9 +102,28 @@ const DeleteThis = async (id: number) => {
     alert(error instanceof Error ? error.message : 'Не удалось удалить работу')
   }
 }
+/*
+const UpdateThis = async (id: number) => {
+  try{
+    const response = await fetch('/api/data/UPDATE', {
+      method: 'PATCH',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(form)
+    })
+    const result: { message?: string } = await response.json()
 
-
-
+    if (!response.ok) {
+      throw new Error(result.message ?? 'Не удалось обновить работу')
+    }
+    
+  } catch (error) {
+    console.error('Не удалось обновить работу:', error)
+    alert(error instanceof Error ? error.message : 'Не удалось обновить работу')
+  }
+}
+*/
   return (
     <main className="min-h-screen bg-[#f7f7f5] text-[#242522]">
       <header className="border-b border-[#e7e7e2] bg-white">
@@ -296,6 +317,83 @@ const DeleteThis = async (id: number) => {
           </section>
         </div>
       )}
+
+{/*
+      {editArtworkOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/35 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) seteditArtworkOpen(false) }}>
+
+          <section role="dialog" aria-modal="true" aria-labelledby="artwork-dialog-title" className="my-auto w-full max-w-lg rounded-lg border border-[#e5e5df] bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#ecece7] px-6 py-4">
+              <h2 id="artwork-dialog-title" className="font-serif text-xl font-semibold">{editingId === null ? 'Новая работа' : 'Редактировать работу'}</h2>
+              <button onClick={() => seteditArtworkOpen(false)} aria-label="Закрыть" className="rounded p-2 text-[#777871] hover:bg-[#f4f4f1]"><X size={18} /></button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+              <label className="block text-xs font-medium text-[#65665f]">Название
+                <input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="mt-1.5 h-10 w-full rounded-md border border-[#dfdfd9] px-3 text-sm text-[#242522] outline-none focus:border-[#a65c46]" />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-xs font-medium text-[#65665f]">Категория
+                  <select required value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-1.5 h-10 w-full rounded-md border border-[#dfdfd9] bg-white px-3 text-sm text-[#242522] outline-none focus:border-[#a65c46]">
+                    <option value="" disabled>Выберите категорию</option>
+                    {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                </label>
+                <label className="block text-xs font-medium text-[#65665f]">Статус
+                  <select value={form.status} onChange={(event) => {
+                    const status = event.target.value
+                    if (isStatus(status)) setForm({ ...form, status })
+                  }} className="mt-1.5 h-10 w-full rounded-md border border-[#dfdfd9] bg-white px-3 text-sm text-[#242522] outline-none focus:border-[#a65c46]">
+                    {STATUSES.map((status) => <option key={status}>{status}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-xs font-medium text-[#65665f]">Цена
+                  <input required value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} placeholder="€680" className="mt-1.5 h-10 w-full rounded-md border border-[#dfdfd9] px-3 text-sm text-[#242522] outline-none focus:border-[#a65c46]" />
+                </label>
+                <label className="block text-xs font-medium text-[#65665f]">Год
+                  <input required type="number" min="1000" max="9999" value={form.year} onChange={(event) => setForm({ ...form, year: Number(event.target.value) })} className="mt-1.5 h-10 w-full rounded-md border border-[#dfdfd9] px-3 text-sm text-[#242522] outline-none focus:border-[#a65c46]" />
+                </label>
+              </div>
+
+              <label className="flex cursor-pointer items-center justify-between rounded-md border border-[#dfdfd9] px-4 py-3">
+                <span>
+                  <span className="block text-sm font-medium text-[#4f504a]">Формат работы</span>
+                  <span className="mt-0.5 block text-xs text-[#85867f]">
+                    {form.is_tall ? 'Расширенный формат' : 'Обычный формат'}
+                  </span>
+                </span>
+                <span className="relative inline-flex">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={form.is_tall}
+                    onChange={(event) => setForm({ ...form, is_tall: event.target.checked })}
+                    aria-label="Высокий формат работы"
+                    className="peer sr-only"
+                  />
+                  <span className="h-6 w-11 rounded-full bg-[#d6d6d0] transition-colors peer-checked:bg-[#a65c46] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#a65c46] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
+                </span>
+              </label>
+
+              <label className="block text-xs font-medium text-[#65665f]">Изображение: публичный URL или Unsplash ID
+                <input required value={form.image} onChange={(event) => setForm({ ...form, image: event.target.value })} placeholder="https://… или photo-…" className="mt-1.5 h-10 w-full rounded-md border border-[#dfdfd9] px-3 text-sm text-[#242522] outline-none focus:border-[#a65c46]" />
+                <span className="mt-1 block font-normal text-[#85867f]">URL</span>
+              </label>
+              <div className="flex justify-end gap-2 border-t border-[#ecece7] pt-4">
+                <button type="button" onClick={() => setDialogOpen(false)} className="h-10 rounded-md px-4 text-sm text-[#62635d] hover:bg-[#f4f4f1]">Отмена</button>
+
+                <button type="submit" className="h-10 rounded-md bg-[#292a26] px-4 text-sm font-medium text-white hover:bg-[#44453f]"
+                >Сохранить
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+        */}
     </main>
   )
+    
 }
+  

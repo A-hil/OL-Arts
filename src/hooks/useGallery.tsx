@@ -5,11 +5,13 @@ type GalleryApiItem = {
   id: number
   title: string
   category: string
+  description?: string
   price: number
   status: string[] | null
   image: string
   year: number
-  is_tall: boolean
+  is_tall: boolean,
+  materials: string[]
 }
 
 function isStatus(value: string | undefined): value is Status {
@@ -37,6 +39,7 @@ export function useGallery() {
               id: item.id,
               title: item.title,
               category: item.category,
+              description: item.description,
               price: `${item.price} руб.`,
               status: isStatus(status) ? status : 'В наличии',
               image: item.image,
