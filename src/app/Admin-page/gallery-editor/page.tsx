@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState, type FormEvent} from 'react'
-import { ArrowUpRight, Image as ImageIcon, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowUpRight, Image as ImageIcon, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { CATEGORIES } from '../../../data/artwork-content'
 import { statusStyle } from '../../../types/statusStyle'
 import { useGallery } from '../../../hooks/useGallery'
@@ -102,7 +102,7 @@ const DeleteThis = async (id: number) => {
     alert(error instanceof Error ? error.message : 'Не удалось удалить работу')
   }
 }
-/*
+
 const UpdateThis = async (id: number) => {
   try{
     const response = await fetch('/api/data/UPDATE', {
@@ -123,7 +123,7 @@ const UpdateThis = async (id: number) => {
     alert(error instanceof Error ? error.message : 'Не удалось обновить работу')
   }
 }
-*/
+
   return (
     <main className="min-h-screen bg-[#f7f7f5] text-[#242522]">
       <header className="border-b border-[#e7e7e2] bg-white">
@@ -229,8 +229,9 @@ const UpdateThis = async (id: number) => {
                       <td className="px-4 py-3"><span className={`inline-flex rounded px-2 py-1 text-xs ${statusStyle(item.status)}`}>{item.status}</span></td>
                       <td className="px-5 py-3">
                         <div className="flex justify-end gap-1">
-                          {/* <button onClick={() => openEditArtwork(item)} aria-label={`Редактировать: ${item.title}`} title="Редактировать" className="rounded p-2 text-[#73746e] hover:bg-[#f0efeb] hover:text-[#242522]"><Pencil size={15} /></button> */}
+                          <button onClick={() => {UpdateThis(item.id); seteditArtworkOpen(true)} } aria-label={`Редактировать: ${item.title}`} title="Редактировать" className="rounded p-2 text-[#92938d] hover:bg-yellow-50 hover:text-yellow-700"><Pencil size={15} /></button>
                           <button onClick={() => DeleteThis(item.id)} aria-label={`Удалить: ${item.title}`} title="Удалить" className="rounded p-2 text-[#92938d] hover:bg-red-50 hover:text-red-700"><Trash2 size={15} /></button>
+                          
                         </div>
                       </td>
                     </tr>
@@ -318,7 +319,6 @@ const UpdateThis = async (id: number) => {
         </div>
       )}
 
-{/*
       {editArtworkOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/35 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) seteditArtworkOpen(false) }}>
 
@@ -391,7 +391,6 @@ const UpdateThis = async (id: number) => {
           </section>
         </div>
       )}
-        */}
     </main>
   )
     

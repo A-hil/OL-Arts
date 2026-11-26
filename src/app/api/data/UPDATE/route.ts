@@ -1,7 +1,7 @@
 import { prisma } from '../../../../lib/prisma';
 import { NextResponse } from 'next/server';
 
-export async function UPDATE(request: Request) {
+export async function PATCH(request: Request) {
 
 try {
     const data = await request.json();
