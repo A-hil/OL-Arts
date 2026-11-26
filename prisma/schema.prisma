@@ -17,7 +17,7 @@ model Gallery {
   is_tall  Boolean
   image    String
   year     Int
-  materials String[]
+  materials String[] @default([])
 }
 
 model Post {
