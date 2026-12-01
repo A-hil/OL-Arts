@@ -80,8 +80,8 @@ export default function Hero() {
                 <div className="absolute bottom-4 left-4 right-4">
                   <div className="flex items-end justify-between">
                     <div>
-                      <p className="text-white font-serif font-bold text-xl">«Странник» — авторская работа</p>
-                      <p className="text-white/85 text-sm mt-1">Холст, акрил, смешанная техника, сюрреализм</p>
+                      <p className="text-white font-serif font-bold text-xl">{featuredItem.title}</p>
+                      <p className="text-white/85 text-sm mt-1">{featuredItem.description}</p>
                     </div>
                     <StatusPill status="В наличии" />
                   </div>
@@ -89,10 +89,10 @@ export default function Hero() {
               </div>
               <div className="px-5 py-4 flex items-center justify-between">
                 <div>
-                  <p className="text-[#79747E] text-xs">Лимитированная серия</p>
-                  <p className="text-[#1C1B1F] font-bold text-sm mt-0.5">2026</p>
+                  <p className="text-[#79747E] text-xs">{featuredItem.category}</p>
+                  <p className="text-[#1C1B1F] font-bold text-sm mt-0.5">{featuredItem.year}</p>
                 </div>
-                <p className="font-serif text-xl font-bold text-[#C1694F]">15 000 руб.</p>
+                <p className="font-serif text-xl font-bold text-[#C1694F]">{featuredItem.price}</p>
               </div>
             </div>)}
 

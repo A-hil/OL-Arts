@@ -10,6 +10,7 @@ import Services from '../components/Services'
 import Events from '../components/Events'
 import ContactForm from '../components/ContactForm'
 import Footer from '../components/Footer'
+import Timeline2 from '../components/Timeline2';
 
 
 // ─── App ─────────────────────────────────────────────────────────────────────
