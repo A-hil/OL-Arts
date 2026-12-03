@@ -8,7 +8,11 @@ import type { GalleryItem } from '../types/gallery'
 import ArtworkDrawer from './ArtworkDrawer'
 import StatusPill from './StatusPill'
 
-export default function Gallery() {
+type GalleryProps = {
+  onOrderArtwork: (item: GalleryItem) => void
+}
+
+export default function Gallery({ onOrderArtwork }: GalleryProps) {
   const { items, activeFilter, setActiveFilter, loadError } = useGallery()
   const [isExpanded, setIsExpanded] = useState(false)
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null)
@@ -63,6 +67,7 @@ export default function Gallery() {
               <button
                 type="button"
                 key={item.id}
+                id={`artwork-${item.id}`}
                 onClick={() => {
                   setSelectedItem(item)
                   setIsDrawerOpen(true)
@@ -140,6 +145,10 @@ export default function Gallery() {
         item={selectedItem}
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
+        onOrder={(item) => {
+          onOrderArtwork(item)
+          setIsDrawerOpen(false)
+        }}
       />
     </section>
   )

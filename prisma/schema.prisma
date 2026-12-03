@@ -20,6 +20,15 @@ model Gallery {
   materials String[] @default([])
 }
 
+model InboundMessage {
+  id        Int      @id @default(autoincrement())
+  name      String?
+  email     String?
+  message   String?
+  theme     String?
+  createdAt DateTime @default(now())
+}
+
 model Post {
   id Int @id @default(autoincrement())
   title String?
@@ -30,12 +39,6 @@ model Post {
   category String
   description String?
   createdAt DateTime @default(now())
-}
-
-enum PostType {
-  EXHIBITION
-  MASTERCLASS
-  LESSON
 }
 
 enum Role {

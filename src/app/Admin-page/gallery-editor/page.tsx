@@ -43,12 +43,13 @@ export default function AdminPage() {
           throw new Error('Временная ссылка blob: недоступна на сайте. Используйте постоянную публичную ссылку https://.')
         }
 
-        const response = await fetch('/api/data/POST', {
-          method: 'POST',
+        const isEditing = editingId !== null
+        const response = await fetch('/api/data/Gallery', {
+          method: isEditing ? 'PATCH' : 'POST',
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify(form)
+          body: JSON.stringify(isEditing ? { ...form, id: editingId } : form)
         })
         const result = await response.json()
         const item = result.item
@@ -57,22 +58,34 @@ export default function AdminPage() {
           throw new Error(result.message ?? 'Не удалось сохранить работу')
         }
 
-        setItems((currentItems) => [
-          ...currentItems,
-          {
-            id: item.id,
-            title: item.title,
-            category: item.category,
-            price: `${item.price} руб.`,
-            status: item.status[0] ?? '',
-            image: item.image,
-            year: item.year,
-            is_tall: item.is_tall,
-          },
-        ])
+        const savedItem = {
+          id: item.id,
+          title: item.title,
+          category: item.category,
+          description: item.description,
+          price: `${item.price} руб.`,
+          status: isStatus(item.status?.[0] ?? '') ? item.status[0] : 'В наличии',
+          image: item.image,
+          year: item.year,
+          is_tall: item.is_tall,
+          materials: item.materials,
+        }
+
+        if (isEditing) {
+          setItems((currentItems) =>
+            currentItems.map((currentItem) =>
+              currentItem.id === item.id ? savedItem : currentItem
+            )
+          )
+        } else {
+          setItems((currentItems) => [...currentItems, savedItem])
+        }
+
         setForm(EMPTY_FORM)
+        setEditingId(null)
         setDialogOpen(false)
-        alert('Работа успешно добавлена')
+        seteditArtworkOpen(false)
+        alert('Работа успешно сохранена')
     } catch (error) {
         console.error('Не удалось создать работу:', error)
         alert(error instanceof Error ? error.message : 'Не удалось создать работу')
@@ -81,7 +94,7 @@ export default function AdminPage() {
 
 const DeleteThis = async (id: number) => {
   try {
-    const response = await fetch('/api/data/DELETE', {
+    const response = await fetch('/api/data/Gallery', {
       method: 'DELETE',
       headers: {
         "Content-Type": "application/json"
@@ -100,27 +113,6 @@ const DeleteThis = async (id: number) => {
   } catch (error) {
     console.error('Не удалось удалить работу:', error)
     alert(error instanceof Error ? error.message : 'Не удалось удалить работу')
-  }
-}
-
-const UpdateThis = async (id: number) => {
-  try{
-    const response = await fetch('/api/data/UPDATE', {
-      method: 'PATCH',
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(form)
-    })
-    const result: { message?: string } = await response.json()
-
-    if (!response.ok) {
-      throw new Error(result.message ?? 'Не удалось обновить работу')
-    }
-    
-  } catch (error) {
-    console.error('Не удалось обновить работу:', error)
-    alert(error instanceof Error ? error.message : 'Не удалось обновить работу')
   }
 }
 
@@ -229,7 +221,19 @@ const UpdateThis = async (id: number) => {
                       <td className="px-4 py-3"><span className={`inline-flex rounded px-2 py-1 text-xs ${statusStyle(item.status)}`}>{item.status}</span></td>
                       <td className="px-5 py-3">
                         <div className="flex justify-end gap-1">
-                          <button onClick={() => {UpdateThis(item.id); seteditArtworkOpen(true)} } aria-label={`Редактировать: ${item.title}`} title="Редактировать" className="rounded p-2 text-[#92938d] hover:bg-yellow-50 hover:text-yellow-700"><Pencil size={15} /></button>
+                          <button onClick={() => {
+                            setEditingId(item.id)
+                            setForm({
+                              title: item.title,
+                              category: item.category,
+                              price: item.price.replace(/ руб\.$/, ''),
+                              status: item.status,
+                              image: item.image,
+                              year: item.year,
+                              is_tall: item.is_tall,
+                            })
+                            seteditArtworkOpen(true)
+                          }} aria-label={`Редактировать: ${item.title}`} title="Редактировать" className="rounded p-2 text-[#92938d] hover:bg-yellow-50 hover:text-yellow-700"><Pencil size={15} /></button>
                           <button onClick={() => DeleteThis(item.id)} aria-label={`Удалить: ${item.title}`} title="Удалить" className="rounded p-2 text-[#92938d] hover:bg-red-50 hover:text-red-700"><Trash2 size={15} /></button>
                           
                         </div>
@@ -325,7 +329,7 @@ const UpdateThis = async (id: number) => {
           <section role="dialog" aria-modal="true" aria-labelledby="artwork-dialog-title" className="my-auto w-full max-w-lg rounded-lg border border-[#e5e5df] bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-[#ecece7] px-6 py-4">
               <h2 id="artwork-dialog-title" className="font-serif text-xl font-semibold">{editingId === null ? 'Новая работа' : 'Редактировать работу'}</h2>
-              <button onClick={() => seteditArtworkOpen(false)} aria-label="Закрыть" className="rounded p-2 text-[#777871] hover:bg-[#f4f4f1]"><X size={18} /></button>
+              <button onClick={() => { seteditArtworkOpen(false); setEditingId(null) }} aria-label="Закрыть" className="rounded p-2 text-[#777871] hover:bg-[#f4f4f1]"><X size={18} /></button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
               <label className="block text-xs font-medium text-[#65665f]">Название
@@ -381,7 +385,7 @@ const UpdateThis = async (id: number) => {
                 <span className="mt-1 block font-normal text-[#85867f]">URL</span>
               </label>
               <div className="flex justify-end gap-2 border-t border-[#ecece7] pt-4">
-                <button type="button" onClick={() => setDialogOpen(false)} className="h-10 rounded-md px-4 text-sm text-[#62635d] hover:bg-[#f4f4f1]">Отмена</button>
+                <button type="button" onClick={() => { seteditArtworkOpen(false); setEditingId(null) }} className="h-10 rounded-md px-4 text-sm text-[#62635d] hover:bg-[#f4f4f1]">Отмена</button>
 
                 <button type="submit" className="h-10 rounded-md bg-[#292a26] px-4 text-sm font-medium text-white hover:bg-[#44453f]"
                 >Сохранить

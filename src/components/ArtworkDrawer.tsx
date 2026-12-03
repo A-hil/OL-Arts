@@ -1,17 +1,18 @@
 "use client";
 
 import Image from 'next/image'
-import { CalendarDays, Ruler, Tag, X, ChartBar } from 'lucide-react'
+import { CalendarDays, Ruler, Tag, X, ChartBar, ShoppingCart } from 'lucide-react'
 import type { GalleryItem } from '../types/gallery'
 
 type ArtworkDrawerProps = {
   item: GalleryItem | null
   open: boolean
   onClose: () => void
+  onOrder: (item: GalleryItem) => void
   category?: GalleryItem['category']
 }
 
-export default function ArtworkDrawer({ item, open, onClose }: ArtworkDrawerProps) {
+export default function ArtworkDrawer({ item, open, onClose, onOrder }: ArtworkDrawerProps) {
 
   return (
     <div
@@ -24,7 +25,7 @@ export default function ArtworkDrawer({ item, open, onClose }: ArtworkDrawerProp
         role="dialog"
         aria-modal="true"
         aria-labelledby="artwork-drawer-title"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col overflow-y-auto bg-white shadow-2xl transition-transform duration-300 ease-out ${
+        className={`absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ease-out ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -44,7 +45,8 @@ export default function ArtworkDrawer({ item, open, onClose }: ArtworkDrawerProp
         </div>
 
         {item && (
-          <div className="p-6 sm:p-8">
+          <>
+            <div className="flex-1 overflow-y-auto p-6 sm:p-8">
             <div className="relative mb-7 aspect-[4/3] overflow-hidden rounded-2xl bg-[#F1F1F0]">
               {item.image && (
                 <Image
@@ -92,7 +94,19 @@ export default function ArtworkDrawer({ item, open, onClose }: ArtworkDrawerProp
                 <span className="ml-auto text-sm font-medium text-[#33353A]">{item.category}</span>
               </div>
             </div>
-          </div>
+            </div>
+            <div className="border-t border-[#ECEDEF] bg-white p-6 sm:p-8">
+              <button
+                type="button"
+                tabIndex={open ? 0 : -1}
+                onClick={() => onOrder(item)}
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C1694F] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#C1694F]/20 transition-colors hover:bg-[#9E4A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1694F]"
+              >
+                Заказать работу
+                <ShoppingCart size={18} strokeWidth={1.8} />
+              </button>
+            </div>
+          </>
         )}
       </aside>
     </div>

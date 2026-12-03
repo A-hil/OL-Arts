@@ -26,7 +26,7 @@ export function useGallery() {
 
     async function loadGallery() {
       try {
-        const response = await fetch('/api/data/GET', { signal: controller.signal })
+        const response = await fetch('/api/data/Gallery', { signal: controller.signal })
         if (!response.ok) throw new Error(`Не удалось загрузить каталог (${response.status})`)
         const result: { galereia: GalleryApiItem[] } = await response.json()
 

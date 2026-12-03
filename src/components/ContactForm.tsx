@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent} from 'react'
 import Image from 'next/image'
+import { X } from 'lucide-react'
+import type { GalleryItem } from '../types/gallery'
 
 interface FormState {
   name: string;
   email: string;
   subject: string;
   message: string;
+}
+
+type SelectedArtwork = {
+  item: GalleryItem
+  href: string
 }
 
 const formFields: {
@@ -22,13 +28,46 @@ const formFields: {
   { key: 'subject', label: 'Тема', type: 'text', placeholder: 'Индивидуальный заказ, покупка работы, мастер-класс...' },
 ];
 
-export default function ContactForm() {
+type ContactFormProps = {
+  selectedArtwork: SelectedArtwork | null
+  onClearArtwork: () => void
+}
+
+export default function ContactForm({ selectedArtwork, onClearArtwork }: ContactFormProps) {
   const [form, setForm] = useState<FormState>({ name: '', email: '', subject: '', message: '' })
   const [sent, setSent] = useState(false)
+  const previousReference = useRef<string | null>(null)
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setSent(true)
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+
+        const response = await fetch('/api/data/Inbound_Message/POST', {
+          method: 'POST',
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name: form.name,
+            email: form.email,
+            message: form.message,
+            theme: form.subject,
+          }),
+        })
+        if (!response.headers.get('content-type')?.includes('application/json')) {
+          throw new Error(`Сервер вернул неожиданный ответ (${response.status})`)
+        }
+        const result: { item?: unknown; message?: string } = await response.json()
+
+        if (!response.ok || !result.item) {
+          throw new Error(result.message ?? 'Не удалось отправить сообщение');
+        }
+
+        setSent(true)
+    } catch (error) {
+        console.error('Не удалось отправить сообщение:', error)
+        alert(error instanceof Error ? error.message : 'Не удалось отправить сообщение')
+    }
   }
 
   return (
@@ -70,15 +109,15 @@ export default function ContactForm() {
           </div>
 
           {/* Right: Form */}
-          <div className="bg-[#F8F9FA] rounded-[20px] p-8 border border-[#E8E0E6]">
+          <div className="flex min-h-[360px] flex-col lg:self-stretch">
             {sent ? (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 rounded-full bg-[#FBF0EC] flex items-center justify-center mx-auto mb-4">
+              <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FBF0EC]">
                   <span className="text-[#C1694F] text-2xl">✓</span>
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-[#1C1B1F] mb-2">Сообщение отправлено</h3>
+                <h3 className="font-serif text-2xl font-bold text-[#1C1B1F]">Сообщение отправлено</h3>
                 <p className="text-[#49454F] text-sm">
-                  Спасибо за ваше обращение. Команда OL-art ответит в течение 24 часов.
+                  Спасибо за ваше обращение. Ответ будет отправлен на указанный адрес электронной почты в течение 24 часов.
                 </p>
               </div>
             ) : (
@@ -102,6 +141,32 @@ export default function ContactForm() {
                 ))}
 
                 <div>
+                  {selectedArtwork && (
+                    <div className="mb-3 flex items-start gap-3 rounded-xl border-l-4 border-[#C1694F] bg-white px-4 py-3 shadow-sm">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#79747E]">
+                          Работа в ответе
+                        </p>
+                        <a
+                          href={selectedArtwork.href}
+                          className="mt-1 block truncate text-sm font-semibold text-[#1C1B1F] hover:text-[#C1694F] hover:underline"
+                        >
+                          {selectedArtwork.item.title}
+                        </a>
+                        <p className="mt-0.5 text-xs text-[#79747E]">
+                          {selectedArtwork.item.category} · {selectedArtwork.item.year}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onClearArtwork}
+                        aria-label="Убрать выбранную работу"
+                        className="rounded-full p-1.5 text-[#79747E] transition-colors hover:bg-[#F3F4F5] hover:text-[#1C1B1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1694F]"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  )}
                   <label className="block text-xs font-semibold text-[#49454F] mb-2 tracking-wide uppercase">
                     Сообщение
                   </label>

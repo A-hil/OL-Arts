@@ -11,7 +11,7 @@
     "postinstall": "prisma skills sync || exit 0"
   },
   "prisma": {
-    "seed": "tsx src/app/api/data/GET/seed.ts"
+    "seed": "tsx prisma/seed.ts"
   },
   "repository": {
     "type": "git",

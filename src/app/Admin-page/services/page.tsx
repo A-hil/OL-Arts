@@ -7,9 +7,9 @@ import { useEffect } from 'react'
 
 export default function AdminPage() {
   const sections = [
-    { href: '/Admin-page/gallery-editor', label: 'Редактор галереи', icon: Image },
-    { href: '/Admin-page/news-feed', label: 'Лента новостей', icon: Newspaper },
-    { href: '/Admin-page/services', label: 'Услуги', icon: Sparkles },
+    { href: '/Admin-page/gallery-editor', label: 'Редактор галереи'},
+    { href: '/Admin-page/news-feed', label: 'Лента новостей'},
+    { href: '/Admin-page/messages', label: 'Входящие сообщения'},
   ]
   const { data: session, status } = useSession()
 
