@@ -100,10 +100,10 @@ export default function ContactForm({ selectedArtwork, onClearArtwork }: Contact
             </div>
 
             <a
-              href="."
+              href="https://web.max.ru/168920351"
               className="inline-flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-[#168DF5] via-[#4C55EA] to-[#9638D8] text-white text-sm font-semibold rounded-full hover:brightness-110 transition-all shadow-md shadow-[#5A52E8]/30"
             >
-              <Image src="https://maxicons.ru/icons/png/Max_logo/Max_logo-512x512.png" alt="MAX" width={20} height={20} />
+              <Image src="https://ioskopxwohdpiymdqmwd.supabase.co/storage/v1/object/public/Ol-art%20bucket/Logo/Max_logo-512x512.png" alt="MAX" width={20} height={20} />
               Написать в MAX
             </a>
           </div>

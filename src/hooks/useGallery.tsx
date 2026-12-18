@@ -45,6 +45,7 @@ export function useGallery() {
               image: item.image,
               year: item.year,
               is_tall: item.is_tall,
+              materials: item.materials,
             }
           })
         );

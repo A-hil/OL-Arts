@@ -1,5 +1,13 @@
 @import 'tailwindcss';
 
+@theme inline {
+  --color-surface: #f8f9fa;
+  --color-ink: #1c1b1f;
+  --color-ink-muted: #79747e;
+  --color-border: #e8e0e6;
+  --color-terracotta: #c1694f;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

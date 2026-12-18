@@ -9,9 +9,26 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
-      
+      {
+        protocol: 'https',
+        hostname: 'encrypted-tbn2.gstatic.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.vkuserphoto.ru',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'ioskopxwohdpiymdqmwd.supabase.co',
+        port: '',
+        pathname: '/storage/v1/object/public/**',
+      },
     ],
-    unoptimized: true,
+    unoptimized: false,
   },
   
 };

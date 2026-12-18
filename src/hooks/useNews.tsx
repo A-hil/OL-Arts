@@ -1,61 +1,40 @@
+'use client'
+
 import { useEffect, useState } from 'react'
-import type { GalleryItem, Status } from '../types/gallery'
+import type { EventsItem } from '../types/news'
 
-type GalleryApiItem = {
-  id: number
-  title: string
-  category: string
-  price: number
-  status: string[] | null
-  image: string
-  year: number
-  is_tall: boolean
-}
-
-function isStatus(value: string | undefined): value is Status {
-  return value === 'В наличии' || value === 'Продано' || value === 'Зарезервировано'
-}
-
-export function useGallery() {
-  const [items, setItems] = useState<GalleryItem[]>([])
-  const [activeFilter, setActiveFilter] = useState('Все')
+export function useNews() {
+  const [events, setEvents] = useState<EventsItem[]>([])
+  const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
 
-    async function loadGallery() {
+    async function loadEvents() {
       try {
-        const response = await fetch('/api/data/Gallery', { signal: controller.signal })
-        if (!response.ok) throw new Error(`Не удалось загрузить каталог (${response.status})`)
-        const result: { galereia: GalleryApiItem[] } = await response.json()
+        const response = await fetch('/api/data/News', { signal: controller.signal })
+        
+        if (!response.ok) {
+          throw new Error(`Не удалось загрузить новости (${response.status})`)
+        }
 
-        setItems(
-          result.galereia.map((item) => {
-            const status = item.status?.[0]
-            return {
-              id: item.id,
-              title: item.title,
-              category: item.category,
-              price: `${item.price} руб.`,
-              status: isStatus(status) ? status : 'В наличии',
-              image: item.image,
-              year: item.year,
-              is_tall: item.is_tall,
-            }
-          })
-        );
-
+        const result: { events: EventsItem[] } = await response.json()
+        console.log('Новости загружены:', result.events)
+        setEvents(result.events)
+        setLoadError(null)
       } catch (error) {
         if (controller.signal.aborted) return
-        console.error('Не удалось загрузить каталог:', error)
-        setLoadError(error instanceof Error ? error.message : 'Не удалось загрузить каталог')
+        console.error('Не удалось загрузить новости:', error)
+        setLoadError(error instanceof Error ? error.message : 'Не удалось загрузить новости')
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
-    loadGallery()
+    void loadEvents()
     return () => controller.abort()
   }, [])
 
-  return { items, setItems, activeFilter, setActiveFilter, loadError }
+  return { events, setEvents, loading, loadError }
 }

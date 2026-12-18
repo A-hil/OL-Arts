@@ -1,5 +1,6 @@
 import { prisma } from '../../../../../lib/prisma';
 import { NextResponse } from 'next/server';
+import { auth } from '../../../../../configs/auth';
 
 export async function POST(request: Request) {
 
@@ -22,9 +23,19 @@ try {
 }}
 
 export async function GET() {
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json({ message: 'Требуется авторизация' }, { status: 401 });
+  }
+  if (session.user.role !== 'ADMIN') {
+    return NextResponse.json({ message: 'Недостаточно прав' }, { status: 403 });
+  }
+
   try {
-    const message = await prisma.inboundMessage.findMany();
-    return NextResponse.json({ message });
+    const messages = await prisma.inboundMessage.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+    return NextResponse.json({ messages });
   } catch (error) {
     console.error('Не удалось загрузить сообщение:', error);
     return NextResponse.json(
