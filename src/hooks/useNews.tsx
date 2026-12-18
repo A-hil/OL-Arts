@@ -13,7 +13,7 @@ export function useNews() {
 
     async function loadEvents() {
       try {
-        const response = await fetch('/api/data/News', { signal: controller.signal })
+        const response = await fetch('/api/data/news', { signal: controller.signal })
         
         if (!response.ok) {
           throw new Error(`Не удалось загрузить новости (${response.status})`)

@@ -36,7 +36,7 @@ export default function NewsFeedPage() {
     setFormError(null)
 
     try {
-      const response = await fetch('/api/data/News', {
+      const response = await fetch('/api/data/news', {
         method: activeEditingId === null ? 'POST' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(activeEditingId === null ? form : { ...form, id: activeEditingId }),
@@ -86,7 +86,7 @@ export default function NewsFeedPage() {
     if (!window.confirm('Удалить эту новость?')) return
 
     try {
-      const response = await fetch('/api/data/News', {
+      const response = await fetch('/api/data/news', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
