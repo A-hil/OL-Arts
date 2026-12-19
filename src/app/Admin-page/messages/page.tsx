@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Inbox } from 'lucide-react'
+import LoadingSpinner from '../../../components/LoadingSpinner'
 
 type IncomingMessage = {
   id: number
@@ -97,7 +98,7 @@ export default function IncomingMessagesPage() {
           {loadError && <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{loadError}</p>}
           <div className="overflow-hidden rounded-md border border-[#e3e3dd] bg-white">
             {isLoading ? (
-              <p role="status" className="px-5 py-8 text-sm text-[#777871] sm:px-6">Загружаем сообщения…</p>
+              <LoadingSpinner label="Загрузка сообщений" />
             ) : messages.length === 0 ? (
               <p className="px-5 py-8 text-sm text-[#777871] sm:px-6">Входящих сообщений пока нет.</p>
             ) : messages.map((message, index) => (

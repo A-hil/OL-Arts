@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
+import LoadingSpinner from '../../../components/LoadingSpinner'
 import { useNews } from '../../../hooks/useNews'
 import type { EventsItem, NewsFormValues } from '../../../types/news'
 
@@ -254,7 +255,7 @@ export default function NewsFeedPage() {
         <section className="mt-12" aria-label="Сохраненные новости">
           <h2 className="font-serif text-2xl font-semibold">Сохранённые записи</h2>
           {loadError && <p role="alert" className="mt-4 text-sm text-red-700">{loadError}</p>}
-          {loading && <p className="mt-4 text-sm text-[#777871]">Загружаю записи…</p>}
+          {loading && <LoadingSpinner label="Загрузка записей" />}
           {!loading && events.length === 0 && !loadError && (
             <p className="mt-4 text-sm text-[#777871]">Пока записей нет.</p>
           )}

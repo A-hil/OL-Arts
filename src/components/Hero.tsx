@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from 'react'
 import Image from 'next/image';
 import StatusPill from './StatusPill';
 import { useGallery } from '../hooks/useGallery'
@@ -5,8 +8,30 @@ import { useGallery } from '../hooks/useGallery'
 
 
 export default function Hero() {
-    const { items, activeFilter, setActiveFilter, loadError } = useGallery()
-    const featuredItem = items[4]; //Выбранная работа из массива на главной
+    const { items, loadError } = useGallery()
+    const featuredItems = [...items].sort((first, second) => second.id - first.id).slice(0, 5)
+    const [featuredIndex, setFeaturedIndex] = useState(0)
+    const [isFeaturedVisible, setIsFeaturedVisible] = useState(true)
+    const featuredItem = featuredItems[featuredIndex] ?? featuredItems[0]
+
+    useEffect(() => {
+      if (featuredItems.length < 2) return
+
+      let transitionTimeout: number | undefined
+      const interval = window.setInterval(() => {
+        setIsFeaturedVisible(false)
+        transitionTimeout = window.setTimeout(() => {
+          setFeaturedIndex((current) => (current + 1) % featuredItems.length)
+          setIsFeaturedVisible(true)
+        }, 500)
+      }, 10000)
+
+      return () => {
+        window.clearInterval(interval)
+        if (transitionTimeout !== undefined) window.clearTimeout(transitionTimeout)
+      }
+    }, [featuredItems.length])
+
   return (
     <section className="min-h-screen bg-[#F8F9FA] pt-24 pb-16 px-6">
       <div className="max-w-6xl mx-auto">
@@ -64,37 +89,42 @@ export default function Hero() {
           {/* Right: Featured artwork card */}
           <div className="relative">
             {loadError && <p role="alert" className="text-sm text-red-700">{loadError}</p>}
-            {featuredItem && (<div className="bg-white rounded-[24px] overflow-hidden shadow-xl shadow-black/8 border border-[#E8E0E6]">
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#E8D5CC]">
-
-                <Image
-                  src={featuredItem.image}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 420px"
-                />
-
-                
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <div className="flex items-end justify-between">
-                    <div>
-                      <p className="text-white font-serif font-bold text-xl">{featuredItem.title}</p>
-                      <p className="text-white/85 text-sm mt-1">{featuredItem.description}</p>
+            {featuredItem && (
+              <div
+                className={`transition-opacity duration-500 ease-in-out motion-reduce:transition-none ${
+                  isFeaturedVisible ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden rounded-[24px] border border-[#E8E0E6] bg-white shadow-xl shadow-black/8">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-[#E8D5CC]">
+                    <Image
+                      src={featuredItem.image}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 100vw, 420px"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                    <div className="absolute bottom-4 left-4 right-4">
+                      <div className="flex items-end justify-between">
+                        <div>
+                          <p className="font-serif text-xl font-bold text-white">{featuredItem.title}</p>
+                          <p className="mt-1 text-sm text-white/85">{featuredItem.description}</p>
+                        </div>
+                        <StatusPill status="В наличии" />
+                      </div>
                     </div>
-                    <StatusPill status="В наличии" />
+                  </div>
+                  <div className="flex items-center justify-between px-5 py-4">
+                    <div>
+                      <p className="text-xs text-[#79747E]">{featuredItem.category}</p>
+                      <p className="mt-0.5 text-sm font-bold text-[#1C1B1F]">{featuredItem.year}</p>
+                    </div>
+                    <p className="font-serif text-xl font-bold text-[#C1694F]">{featuredItem.price}</p>
                   </div>
                 </div>
               </div>
-              <div className="px-5 py-4 flex items-center justify-between">
-                <div>
-                  <p className="text-[#79747E] text-xs">{featuredItem.category}</p>
-                  <p className="text-[#1C1B1F] font-bold text-sm mt-0.5">{featuredItem.year}</p>
-                </div>
-                <p className="font-serif text-xl font-bold text-[#C1694F]">{featuredItem.price}</p>
-              </div>
-            </div>)}
+            )}
 
             {/* Decorative element */}
             <div className="absolute -top-6 -right-6 -z-10 h-32 w-32 rounded-full bg-[radial-gradient(circle,_#C1694F,_transparent)] opacity-15" />

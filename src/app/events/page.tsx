@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
+import LoadingSpinner from '../../components/LoadingSpinner'
 import { useNews } from '../../hooks/useNews'
 import Image from 'next/image'
 
@@ -183,7 +184,7 @@ export default function EventsPage() {
           </aside>
 
           <section aria-label="Лента публикаций" className="min-w-0">
-            {loading && <p className="rounded-2xl border border-border bg-white p-8 text-sm text-ink-muted">Загружаю новости…</p>}
+            {loading && <LoadingSpinner label="Загрузка публикаций" />}
             {loadError && <p role="alert" className="rounded-2xl border border-red-200 bg-white p-8 text-sm text-red-700">{loadError}</p>}
             {!loading && !loadError && visibleEvents.length === 0 && (
               <p className="rounded-2xl border border-border bg-white p-8 text-sm text-ink-muted">

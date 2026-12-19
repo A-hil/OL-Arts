@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { MapPin } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
+import LoadingSpinner from './LoadingSpinner'
 import { useNews } from '../hooks/useNews'
 import type { EventsItem } from '../types/news'
 
@@ -172,7 +173,7 @@ export default function Events() {
           </h2>
         </div>
 
-        {loading && <p className="text-sm text-[#79747E]">Загружаю события…</p>}
+        {loading && <LoadingSpinner label="Загрузка событий" />}
         {loadError && <p role="alert" className="text-sm text-red-700">{loadError}</p>}
         {!loading && !loadError && upcomingEvents.length === 0 && (
           <p className="text-sm text-[#79747E]">Новых событий пока нет.</p>
