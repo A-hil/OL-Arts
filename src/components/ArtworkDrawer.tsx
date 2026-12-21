@@ -2,17 +2,27 @@
 
 import Image from 'next/image'
 import { CalendarDays, Ruler, Tag, X, ChartBar, ShoppingCart } from 'lucide-react'
-import type { GalleryItem } from '../types/gallery'
+import { useState } from 'react'
+import type { GalleryItem , ArtworkDrawerProps } from '../types/gallery'
 
-type ArtworkDrawerProps = {
-  item: GalleryItem | null
-  open: boolean
-  onClose: () => void
-  onOrder: (item: GalleryItem) => void
-  category?: GalleryItem['category']
-}
 
-export default function ArtworkDrawer({ item, open, onClose, onOrder }: ArtworkDrawerProps) {
+
+export default function ArtworkDrawer({ item, open, onClose, onAddToCart }: ArtworkDrawerProps) {
+  const [isAdding, setIsAdding] = useState(false)
+  const [addError, setAddError] = useState<string | null>(null)
+
+  async function handleAddToCart() {
+    if (!item) return
+    setIsAdding(true)
+    setAddError(null)
+    try {
+      await onAddToCart(item)
+    } catch (error) {
+      setAddError(error instanceof Error ? error.message : 'Не удалось добавить работу в корзину')
+    } finally {
+      setIsAdding(false)
+    }
+  }
 
   return (
     <div
@@ -76,7 +86,9 @@ export default function ArtworkDrawer({ item, open, onClose, onOrder }: ArtworkD
               <div className="flex items-center gap-3 border-b border-[#ECEDEF] py-4">
                 <Ruler size={18} strokeWidth={1.6} className="shrink-0 text-[#92949A]" />
                 <span className="text-sm text-[#777A7F]">Размер</span>
-                <span className="ml-auto text-sm font-medium text-[#33353A]">-</span>
+                <span className="ml-auto text-sm font-medium text-[#33353A]">
+                  {item.width !== null && item.height !== null ? `${item.width} × ${item.height} см` : '—'}
+                </span>
               </div>
               <div className="flex items-center gap-3 border-b border-[#ECEDEF] py-4">
                 <CalendarDays size={18} strokeWidth={1.6} className="shrink-0 text-[#92949A]" />
@@ -93,16 +105,26 @@ export default function ArtworkDrawer({ item, open, onClose, onOrder }: ArtworkD
                 <span className="text-sm text-[#777A7F]">Категория</span>
                 <span className="ml-auto text-sm font-medium text-[#33353A]">{item.category}</span>
               </div>
+              {item.materials.length > 0 && (
+                <div className="flex items-start gap-3 border-t border-[#ECEDEF] py-4">
+                  <span className="shrink-0 text-sm text-[#777A7F]">Материалы</span>
+                  <span className="ml-auto text-right text-sm font-medium text-[#33353A]">
+                    {item.materials.join(', ')}
+                  </span>
+                </div>
+              )}
             </div>
             </div>
             <div className="border-t border-[#ECEDEF] bg-white p-6 sm:p-8">
+              {addError && <p role="alert" className="mb-3 text-sm text-red-700">{addError}</p>}
               <button
                 type="button"
                 tabIndex={open ? 0 : -1}
-                onClick={() => onOrder(item)}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C1694F] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#C1694F]/20 transition-colors hover:bg-[#9E4A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1694F]"
+                disabled={isAdding}
+                onClick={handleAddToCart}
+                className="mb-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#C1694F] px-5 py-3 text-sm font-semibold text-[#C1694F] transition-colors hover:bg-[#FBF0EC] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1694F]"
               >
-                Заказать работу
+                {isAdding ? 'Добавляем…' : 'В корзину'}
                 <ShoppingCart size={18} strokeWidth={1.8} />
               </button>
             </div>

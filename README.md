@@ -44,16 +44,16 @@ Copy-Item example.env .env
 
 ### Локальная база PostgreSQL в Docker
 
-В `compose.yaml` настроен порт хоста `5433`, а PostgreSQL внутри контейнера слушает `5432`:
+Команда запускает PostgreSQL и контейнер приложения. Сайт будет доступен по адресу `http://localhost:3000`:
 
 ```powershell
-docker compose up -d
+docker compose up --build
 ```
 
-Укажите пароль, совпадающий с `POSTGRES_PASSWORD` в `compose.yaml`, в строке подключения:
+Compose подключает приложение к PostgreSQL по внутреннему адресу контейнера и применяет миграции при старте. Для запуска Prisma-команд или приложения напрямую на компьютере укажите `DATABASE_URL` с портом хоста `5434`:
 
 ```text
-DATABASE_URL="postgresql://postgres:<пароль>@localhost:5433/Testdb?schema=public"
+DATABASE_URL="postgresql://postgres:<POSTGRES_PASSWORD>@localhost:5434/Testdb?schema=public"
 ```
 
 ### Команды проекта
@@ -69,7 +69,7 @@ DATABASE_URL="postgresql://postgres:<пароль>@localhost:5433/Testdb?schema=
 | `npx prisma migrate dev --name <имя>` | Создать и применить миграцию в локальной/разработческой базе |
 | `npx prisma migrate deploy` | Применить готовые миграции в целевой базе, например при развертывании |
 | `npx prisma db seed` | Запустить seed-скрипт, настроенный в `prisma.config.ts` |
-| `docker compose up -d` | Запустить локальный PostgreSQL в фоне |
+| `docker compose up --build` | Собрать и запустить Next.js и PostgreSQL |
 | `docker compose down` | Остановить контейнеры, сохранив данные в Docker volume |
 
 Перед запуском приложения примените миграции и сгенерируйте клиент:

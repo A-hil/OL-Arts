@@ -10,7 +10,6 @@ import Services from '../components/Services'
 import Events from '../components/Events'
 import ContactForm from '../components/ContactForm'
 import Footer from '../components/Footer'
-import Timeline2 from '../components/Timeline2';
 import type { GalleryItem } from '../types/gallery'
 
 
@@ -38,7 +37,6 @@ export default function Page() {
         <Hero />
         <Timeline />
         <Gallery onOrderArtwork={handleOrderArtwork} />
-        <Services />
         <Events />
         <ContactForm
           selectedArtwork={selectedArtwork}

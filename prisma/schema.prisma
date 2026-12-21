@@ -18,6 +18,29 @@ model Gallery {
   image    String
   year     Int
   materials String[] @default([])
+  width    Float?
+  height   Float?
+  cartItems CartItem[]
+}
+
+model Cart {
+  id         Int        @id @default(autoincrement())
+  sessionKey String     @unique
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  items      CartItem[]
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  cartId    Int
+  galleryId Int
+  createdAt DateTime @default(now())
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  artwork Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, galleryId])
 }
 
 model InboundMessage {

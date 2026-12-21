@@ -5,13 +5,43 @@ services:
     container_name: olarts-db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-postgres-password}
       POSTGRES_DB: Testdb
     ports:
       - "127.0.0.1:5434:5432"
     volumes:
       - ./init-db:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d Testdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: olarts-app
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
+    environment:
+      DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD:-local-postgres-password}@olarts-db:5432/Testdb?schema=public"
+      NEXTAUTH_URL: "${NEXTAUTH_URL:-http://localhost:3000}"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      OL-arts:
+        condition: service_healthy
+    command: sh -c "npx prisma migrate deploy && npm run dev -- --hostname 0.0.0.0"
 
 volumes:
   postgres_data:

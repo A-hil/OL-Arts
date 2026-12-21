@@ -4,16 +4,14 @@ import { useState } from 'react'
 import Image from 'next/image';
 import { CATEGORIES } from '../data/artwork-content'
 import { useGallery } from '../hooks/useGallery'
+import { useCart } from '../hooks/useCart'
 import type { GalleryItem } from '../types/gallery'
 import ArtworkDrawer from './ArtworkDrawer'
 import StatusPill from './StatusPill'
 
-type GalleryProps = {
-  onOrderArtwork: (item: GalleryItem) => void
-}
-
-export default function Gallery({ onOrderArtwork }: GalleryProps) {
+export default function Gallery() {
   const { items, activeFilter, setActiveFilter, loadError } = useGallery()
+  const { addToCart } = useCart()
   const [isExpanded, setIsExpanded] = useState(false)
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
@@ -145,10 +143,7 @@ export default function Gallery({ onOrderArtwork }: GalleryProps) {
         item={selectedItem}
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        onOrder={(item) => {
-          onOrderArtwork(item)
-          setIsDrawerOpen(false)
-        }}
+        onAddToCart={(item) => addToCart(item.id)}
       />
     </section>
   )

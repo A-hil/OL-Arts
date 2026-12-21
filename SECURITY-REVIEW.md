@@ -1,42 +1,42 @@
-# Security review
+# Проверка безопасности
 
-Review date: 2026-12-21
+Дата проверки: 2026-12-21
 
-This report records confirmed findings from read-only reviews of the project and contact form.
+В отчёте перечислены подтверждённые проблемы, обнаруженные при проверке проекта и формы обратной связи без внесения изменений в код.
 
-| # | Severity | File | Lines | Vulnerability | Confidence |
+| № | Уровень риска | Файл | Строки | Уязвимость | Уверенность |
 |---|----------|------|-------|---------------|------------|
-| 1 | 🟠 HIGH | `src/app/api/data/Gallery/route.ts` | 35–139 | Gallery mutation endpoints do not enforce authentication or authorization. | 10/10 |
-| 2 | 🟡 MEDIUM | `src/lib/prisma.ts` | 25–31 | TLS certificate verification is disabled for remote PostgreSQL connections. | 9/10 |
-| 3 | ⚪ LOW | `src/app/api/data/Inbound_Message/POST/route.ts` | — | Public contact-form submission has insufficient server-side validation and no rate limiting, allowing spam submissions. | 8/10 |
+| 1 | 🟠 ВЫСОКИЙ | `src/app/api/data/Gallery/route.ts` | 35–139 | API для изменения галереи не проверяет аутентификацию и права доступа. | 10/10 |
+| 2 | 🟡 СРЕДНИЙ | `src/lib/prisma.ts` | 25–31 | Для удалённых подключений к PostgreSQL отключена проверка TLS-сертификата. | 9/10 |
+| 3 | ⚪ НИЗКИЙ | `src/app/api/data/Inbound_Message/POST/route.ts` | — | Публичная форма обратной связи недостаточно проверяет данные и не ограничивает частоту запросов, поэтому её можно использовать для рассылки спама. | 8/10 |
 
-## 1. Unauthenticated gallery mutations
+## 1. Неавторизованное изменение галереи
 
-**Severity:** High
-**Affected code:** `src/app/api/data/Gallery/route.ts`, `POST`, `PATCH`, and `DELETE` handlers (lines 35–139).
+**Уровень риска:** высокий
+**Затронутый код:** обработчики `POST`, `PATCH` и `DELETE` в `src/app/api/data/Gallery/route.ts` (строки 35–139).
 
-The mutation handlers write to the gallery through Prisma without checking the caller's session or role. The middleware protects `/Admin-page/:path*`, but that does not protect the separate `/api/data/Gallery` endpoint.
+Обработчики изменяют данные галереи через Prisma, не проверяя сессию и роль пользователя. Middleware защищает `/Admin-page/:path*`, но не отдельный API-маршрут `/api/data/Gallery`.
 
-An unauthenticated remote caller may create or modify gallery entries and delete existing ones. The handlers also do not fully validate fields such as title, category, price, year, image URL, and status before writing them.
+Удалённый пользователь без авторизации может добавлять и изменять работы галереи, а также удалять существующие. Кроме того, перед записью сервер недостаточно проверяет такие поля, как название, категория, цена, год, URL изображения и статус.
 
-**Recommended remediation:** Require an authenticated administrator in every mutation handler (for example, verify the server-side session and `ADMIN` role), returning `401` or `403` when access is denied. Validate all request fields on the server and validate IDs as positive integers. Keep `GET` public only if public catalog access is intended.
+**Рекомендации:** В каждом обработчике изменения данных проверять сессию пользователя и его роль `ADMIN`. Если доступа нет, возвращать `401` или `403`. Проверять на сервере все поля запроса, а идентификаторы — как положительные целые числа. Оставлять `GET` публичным только если каталог должен быть доступен всем.
 
-## 2. Remote database TLS verification disabled
+## 2. Отключена проверка TLS-сертификата удалённой базы данных
 
-**Severity:** Medium
-**Affected code:** `src/lib/prisma.ts` (lines 25–31).
+**Уровень риска:** средний
+**Затронутый код:** `src/lib/prisma.ts` (строки 25–31).
 
-The connection pool disables TLS for recognized local database hosts, but remote connections use `rejectUnauthorized: false`. This accepts certificates without verifying their trust chain or identity.
+Для локальных баз данных TLS отключён, но для удалённых подключений используется `rejectUnauthorized: false`. В этом режиме сертификат сервера принимается без проверки доверия и подлинности.
 
-If database traffic is intercepted or redirected, the application may connect to an untrusted server and expose credentials or data.
+Если трафик к базе перехватят или перенаправят, приложение может подключиться к поддельному серверу и раскрыть учётные данные или содержимое базы.
 
-**Recommended remediation:** Enable certificate verification for remote connections with `rejectUnauthorized: true`. Configure a trusted CA certificate if the database provider requires a custom CA. Keep TLS disabled only for local development connections.
+**Рекомендации:** Включить проверку сертификатов удалённых подключений с помощью `rejectUnauthorized: true`. Если провайдер базы требует собственный центр сертификации, настроить доверенный сертификат CA. Оставлять TLS отключённым только для локальной разработки.
 
-## 3. Contact form spam and input validation
+## 3. Спам через форму и проверка введённых данных
 
-**Severity:** Low
-**Affected code:** `src/app/api/data/Inbound_Message/POST/route.ts`.
+**Уровень риска:** низкий
+**Затронутый код:** `src/app/api/data/Inbound_Message/POST/route.ts`.
 
-The contact-form endpoint is public and does not sufficiently validate submitted fields or limit request frequency. This allows automated submissions to create spam and increase database usage. The fields are written through Prisma's structured API, so the review did not find SQL injection in this request path. It also did not find reflected or stored XSS, or logging of the submitted form values.
+API формы обратной связи доступен публично и недостаточно проверяет отправленные поля и частоту запросов. Автоматизированные запросы могут создавать спам и увеличивать нагрузку на базу данных. Данные записываются через типизированный API Prisma, поэтому SQL-инъекция в этой цепочке не обнаружена. Также не обнаружены отражённый или сохранённый XSS и запись значений формы в логи.
 
-**Recommended remediation:** Validate and limit the length of each field on the server, validate the email format, and add rate limiting or another spam control. Avoid logging submitted personal data.
+**Рекомендации:** Проверять данные и ограничивать длину каждого поля на сервере, проверять формат email и добавить ограничение частоты запросов или другую защиту от спама. Не записывать в логи отправленные персональные данные.

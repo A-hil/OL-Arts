@@ -12,6 +12,8 @@ type GalleryApiItem = {
   year: number
   is_tall: boolean,
   materials: string[]
+  width: number | null
+  height: number | null
 }
 
 function isStatus(value: string | undefined): value is Status {
@@ -31,6 +33,7 @@ export function useGallery() {
         const response = await fetch('/api/data/Gallery', { signal: controller.signal })
         if (!response.ok) throw new Error(`Не удалось загрузить каталог (${response.status})`)
         const result: { galereia: GalleryApiItem[] } = await response.json()
+        if (controller.signal.aborted) return
 
         setItems(
           result.galereia.map((item) => {
@@ -46,6 +49,8 @@ export function useGallery() {
               year: item.year,
               is_tall: item.is_tall,
               materials: item.materials,
+              width: item.width,
+              height: item.height,
             }
           })
         );

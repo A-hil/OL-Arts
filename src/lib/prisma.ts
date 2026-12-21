@@ -16,13 +16,14 @@ if (!connectionString ) {
   throw new Error('DATABASE_URL не задана');
 }
 
+const databaseHost = new URL(connectionString).hostname.toLowerCase()
+const isLocalDatabase = ['localhost', '127.0.0.1', 'olarts-db'].includes(databaseHost)
+
 const pool =
   globalForPrisma.pool ??
   new Pool({
     connectionString,
-    ssl: {
-      rejectUnauthorized: false,
-    },
+    ssl: isLocalDatabase ? false : { rejectUnauthorized: false },
     idleTimeoutMillis: 10000, 
     connectionTimeoutMillis: 10000, 
   });

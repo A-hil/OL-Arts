@@ -2,11 +2,13 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { ShoppingCart } from 'lucide-react'
+import { useCart } from '../hooks/useCart'
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const { count } = useCart()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -37,30 +39,34 @@ export default function Header() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1">
-            <a href="#work" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
+            <a href="/#work" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
               Работы
             </a>
-            <a href="#timeline" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
+            <a href="/#timeline" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
               Хронология
             </a>
-            <a href="#services" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
-              Услуги
-            </a>
-            <a href="#events" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
+            <a href="/#events" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
               События
             </a>
-            <a href="#contact" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
+            <a href="/#contact" className="px-4 py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F] transition-colors rounded-full hover:bg-[#FBF0EC]">
               Контакты
             </a>
         </nav>
 
-        {/* CTA */}
-        <a
-          href="#contact"
-          className="hidden md:flex items-center gap-2 px-5 py-2.5 bg-[#C1694F] text-white text-sm font-semibold rounded-full hover:bg-[#9E4A34] transition-colors shadow-sm"
-        >
-          Записаться на мастер-класс
-        </a>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/cart"
+            aria-label={`Корзина, товаров: ${count}`}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-[#49454F] transition-colors hover:bg-[#FBF0EC] hover:text-[#C1694F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1694F]"
+          >
+            <ShoppingCart size={21} strokeWidth={1.8} />
+            {count > 0 && (
+              <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#C1694F] px-1 text-[10px] font-bold text-white">
+                {count}
+              </span>
+            )}
+          </Link>
+        </div>
 
         {/* Mobile menu toggle */}
         <button
@@ -77,23 +83,21 @@ export default function Header() {
       {/* Mobile Nav */}
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-[#E8E0E6] px-6 py-4 flex flex-col gap-2">
-            <a href="#work" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
+            <a href="/#work" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
               Работы
             </a>
-            <a href="#timeline" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
+            <a href="/#timeline" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
               Хронология
             </a>
-            <a href="#services" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
-              Услуги
-            </a>
-            <a href="#events" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
+
+            <a href="/#events" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
               События
             </a>
-            <a href="#contact" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
+            <a href="/#contact" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-medium text-[#49454F] hover:text-[#C1694F]">
               Контакты
             </a>
             <a
-            href="#contact"
+            href="/#contact"
             onClick={() => setMenuOpen(false)}
             className="mt-2 px-5 py-3 bg-[#C1694F] text-white text-sm font-semibold rounded-full text-center"
           >
