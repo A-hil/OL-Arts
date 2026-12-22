@@ -35,14 +35,10 @@ services:
       NEXTAUTH_URL: "${NEXTAUTH_URL:-http://localhost:3000}"
     ports:
       - "3000:3000"
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/.next
     depends_on:
       OL-arts:
         condition: service_healthy
-    command: sh -c "npx prisma migrate deploy && npm run dev -- --hostname 0.0.0.0"
+    command: sh -c "npx prisma migrate deploy && npm run start -- --hostname 0.0.0.0"
 
 volumes:
   postgres_data:

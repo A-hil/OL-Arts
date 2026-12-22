@@ -1,20 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent} from 'react'
+import { useState, type FormEvent} from 'react'
 import Image from 'next/image'
-import { X } from 'lucide-react'
-import type { GalleryItem } from '../types/gallery'
 
 interface FormState {
   name: string;
   email: string;
   subject: string;
   message: string;
-}
-
-type SelectedArtwork = {
-  item: GalleryItem
-  href: string
 }
 
 const formFields: {
@@ -28,15 +21,9 @@ const formFields: {
   { key: 'subject', label: 'Тема', type: 'text', placeholder: 'Индивидуальный заказ, покупка работы, мастер-класс...' },
 ];
 
-type ContactFormProps = {
-  selectedArtwork: SelectedArtwork | null
-  onClearArtwork: () => void
-}
-
-export default function ContactForm({ selectedArtwork, onClearArtwork }: ContactFormProps) {
+export default function ContactForm() {
   const [form, setForm] = useState<FormState>({ name: '', email: '', subject: '', message: '' })
   const [sent, setSent] = useState(false)
-  const previousReference = useRef<string | null>(null)
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -141,32 +128,6 @@ export default function ContactForm({ selectedArtwork, onClearArtwork }: Contact
                 ))}
 
                 <div>
-                  {selectedArtwork && (
-                    <div className="mb-3 flex items-start gap-3 rounded-xl border-l-4 border-[#C1694F] bg-white px-4 py-3 shadow-sm">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#79747E]">
-                          Работа в ответе
-                        </p>
-                        <a
-                          href={selectedArtwork.href}
-                          className="mt-1 block truncate text-sm font-semibold text-[#1C1B1F] hover:text-[#C1694F] hover:underline"
-                        >
-                          {selectedArtwork.item.title}
-                        </a>
-                        <p className="mt-0.5 text-xs text-[#79747E]">
-                          {selectedArtwork.item.category} · {selectedArtwork.item.year}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={onClearArtwork}
-                        aria-label="Убрать выбранную работу"
-                        className="rounded-full p-1.5 text-[#79747E] transition-colors hover:bg-[#F3F4F5] hover:text-[#1C1B1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1694F]"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  )}
                   <label className="block text-xs font-semibold text-[#49454F] mb-2 tracking-wide uppercase">
                     Сообщение
                   </label>
