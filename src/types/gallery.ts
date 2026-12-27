@@ -1,5 +1,9 @@
 export type Status = 'В наличии' | 'Продано' | 'Зарезервировано';
 
+export function isGalleryStatus(value: string | undefined): value is Status {
+  return value === 'В наличии' || value === 'Продано' || value === 'Зарезервировано'
+}
+
 export type GalleryItem = {
   id: number
   title: string

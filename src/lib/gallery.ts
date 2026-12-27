@@ -1,4 +1,4 @@
-import type { GalleryFormValues, GalleryItem, Status } from '../types/gallery'
+import { isGalleryStatus, type GalleryFormValues, type GalleryItem } from '../types/gallery'
 
 type GalleryApiItem = {
   id: number
@@ -15,12 +15,6 @@ type GalleryApiItem = {
   height: number | null
 }
 
-enum StatusEnum {
-  Available = 'В наличии',
-  Sold = 'Продано',
-  Reserved = 'Зарезервировано',
-}
-
 export async function saveGalleryArtwork(values: GalleryFormValues, id?: number): Promise<GalleryItem> {
 
   const response = await fetch('/api/data/Gallery', {
@@ -34,14 +28,14 @@ export async function saveGalleryArtwork(values: GalleryFormValues, id?: number)
   }
 
   const item = result.item
-  const status = item.status
+  const status = item.status?.[0]
   return {
     id: item.id,
     title: item.title,
     category: item.category,
     description: item.description,
     price: `${item.price} руб.`,
-    status: StatusEnum[status[0] as keyof typeof StatusEnum],
+    status: isGalleryStatus(status) ? status : 'В наличии',
     image: item.image,
     year: item.year,
     is_tall: item.is_tall,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { GalleryItem, Status } from '../types/gallery'
+import { isGalleryStatus, type GalleryItem } from '../types/gallery'
 
 type GalleryApiItem = {
   id: number
@@ -14,10 +14,6 @@ type GalleryApiItem = {
   materials: string[]
   width: number | null
   height: number | null
-}
-
-function isStatus(value: string | undefined): value is Status {
-  return value === 'В наличии' || value === 'Продано' || value === 'Зарезервировано'
 }
 
 export function useGallery() {
@@ -44,7 +40,7 @@ export function useGallery() {
               category: item.category,
               description: item.description,
               price: `${item.price} руб.`,
-              status: isStatus(status) ? status : 'В наличии',
+              status: isGalleryStatus(status) ? status : 'В наличии',
               image: item.image,
               year: item.year,
               is_tall: item.is_tall,
